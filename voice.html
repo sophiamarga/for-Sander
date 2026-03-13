@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Piapi</title>
+
+<style>
+
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif, sans-serif;
+
+    background: linear-gradient(135deg,#ffbdbd,#ffffff);
+}
+
+.player{
+    background:#111;
+    padding:50px;
+    border-radius:25px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.6);
+    text-align:center;
+    color:white;
+}
+
+.title{
+    font-size:22px;
+    margin-bottom:20px;
+}
+
+.cd{
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    position:relative;
+    margin:auto;
+
+    background:
+    radial-gradient(circle at center,#eee 0%,#bbb 35%,#888 55%,#666 70%,#444 85%);
+}
+
+.centerHole{
+    width:40px;
+    height:40px;
+    background:#111;
+    border-radius:50%;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+
+.instruction{
+    margin-top:20px;
+    opacity:.7;
+    font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="player">
+
+<div class="title">Wind the CD</div>
+
+<div class="cd" id="cd">
+<div class="centerHole"></div>
+</div>
+
+<div class="instruction">Drag in a circle to play</div>
+
+<audio id="audio" src="song.mp3"></audio>
+
+</div>
+
+<script>
+
+const cd = document.getElementById("cd");
+const audio = document.getElementById("audio");
+
+let lastAngle = null;
+let rotation = 0;
+let dragging=false;
+
+document.addEventListener("mousedown",()=> dragging=true);
+document.addEventListener("mouseup",()=>{
+ dragging=false;
+ lastAngle=null;
+});
+
+document.addEventListener("mousemove",rotate);
+
+function rotate(e){
+
+ if(!dragging) return;
+
+ const rect = cd.getBoundingClientRect();
+
+ const cx = rect.left + rect.width/2;
+ const cy = rect.top + rect.height/2;
+
+ const angle = Math.atan2(e.clientY-cy,e.clientX-cx);
+
+ if(lastAngle!==null){
+
+  let diff = angle-lastAngle;
+
+  rotation += diff*180/Math.PI;
+
+  cd.style.transform=`rotate(${rotation}deg)`;
+
+  let move = Math.abs(diff)*5;
+
+  audio.currentTime += move;
+
+  if(audio.currentTime > audio.duration)
+   audio.currentTime = audio.duration;
+ }
+
+ lastAngle = angle;
+}
+
+</script>
+
+</body>
+</html>
+
